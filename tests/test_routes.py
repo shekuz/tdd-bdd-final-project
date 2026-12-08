@@ -132,7 +132,6 @@ class TestProductRoutes(TestCase):
         for product in data:
             self.assertEqual(product["name"], test_name)
 
-
     def test_query_by_category(self):
         """It should Query Products by Category"""
         products = self._create_products(10)
@@ -156,10 +155,10 @@ class TestProductRoutes(TestCase):
         for product in data:
             self.assertEqual(product["available"], True)
 
-
     ############################################################
     # Utility function to bulk create products
     ############################################################
+
     def _create_products(self, count: int = 1) -> list:
         """Factory method to create products in bulk"""
         products = []
