@@ -122,7 +122,8 @@ class TestProductRoutes(TestCase):
         """It should Query Products by Name"""
         products = self._create_products(5)
         test_name = products[0].name
-        name_count = len([product for product in products if product.name == test_name])
+        name_count = len(
+            [product for product in products if product.name == test_name])
         response = self.client.get(BASE_URL, query_string={"name": test_name})
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.get_json()
@@ -130,6 +131,31 @@ class TestProductRoutes(TestCase):
         # check that every product returned has the requested name
         for product in data:
             self.assertEqual(product["name"], test_name)
+
+
+    def test_query_by_category(self):
+        """It should Query Products by Category"""
+        products = self._create_products(10)
+        category = products[0].category
+        found = [product for product in products if product.category == category]
+        response = self.client.get(BASE_URL, query_string=f"category={category.name}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.get_json()
+        self.assertEqual(len(data), len(found))
+        for product in data:
+            self.assertEqual(product["category"], category.name)
+
+    def test_query_by_availability(self):
+        """It should Query Products by Availability"""
+        products = self._create_products(10)
+        available_products = [product for product in products if product.available is True]
+        response = self.client.get(BASE_URL, query_string="available=true")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.get_json()
+        self.assertEqual(len(data), len(available_products))
+        for product in data:
+            self.assertEqual(product["available"], True)
+
 
     ############################################################
     # Utility function to bulk create products
@@ -139,7 +165,8 @@ class TestProductRoutes(TestCase):
         products = []
         for _ in range(count):
             test_product = ProductFactory()
-            response = self.client.post(BASE_URL, json=test_product.serialize())
+            response = self.client.post(
+                BASE_URL, json=test_product.serialize())
             self.assertEqual(
                 response.status_code, status.HTTP_201_CREATED, "Could not create test product"
             )
@@ -148,16 +175,10 @@ class TestProductRoutes(TestCase):
             products.append(test_product)
         return products
 
-    def get_product_count(self):
-        """Gets the current number of products"""
-        response = self.client.get(BASE_URL)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        data = response.get_json()
-        return len(data)
-
     ############################################################
     #  T E S T   C A S E S
     ############################################################
+
     def test_index(self):
         """It should return the index page"""
         response = self.client.get("/")
@@ -174,6 +195,7 @@ class TestProductRoutes(TestCase):
     # ----------------------------------------------------------
     # TEST CREATE
     # ----------------------------------------------------------
+
     def test_create_product(self):
         """It should Create a new Product"""
         test_product = ProductFactory()
@@ -219,12 +241,15 @@ class TestProductRoutes(TestCase):
     def test_create_product_no_content_type(self):
         """It should not Create a Product with no Content-Type"""
         response = self.client.post(BASE_URL, data="bad data")
-        self.assertEqual(response.status_code, status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
+        self.assertEqual(response.status_code,
+                         status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
 
     def test_create_product_wrong_content_type(self):
         """It should not Create a Product with wrong Content-Type"""
-        response = self.client.post(BASE_URL, data={}, content_type="plain/text")
-        self.assertEqual(response.status_code, status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
+        response = self.client.post(
+            BASE_URL, data={}, content_type="plain/text")
+        self.assertEqual(response.status_code,
+                         status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
 
     #
     # ADD YOUR TEST CASES HERE
@@ -240,7 +265,8 @@ class TestProductRoutes(TestCase):
         # update the product
         new_product = response.get_json()
         new_product["description"] = "unknown"
-        response = self.client.put(f"{BASE_URL}/{new_product['id']}", json=new_product)
+        response = self.client.put(
+            f"{BASE_URL}/{new_product['id']}", json=new_product)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         updated_product = response.get_json()
         self.assertEqual(updated_product["description"], "unknown")
@@ -261,12 +287,8 @@ class TestProductRoutes(TestCase):
     ######################################################################
     # Utility functions
     ######################################################################
-
-    def get_product_count(self):
-        """save the current number of products"""
-        response = self.client.get(BASE_URL)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        data = response.get_json()
-        # logging.debug("data = %s", data)
-        return len(data)
-
+    def test_method_not_allowed(self):
+        """It should not allow an illegal method call"""
+        response = self.client.delete(BASE_URL)
+        self.assertEqual(response.status_code,
+                         status.HTTP_405_METHOD_NOT_ALLOWED)
