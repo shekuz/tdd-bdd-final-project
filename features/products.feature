@@ -57,7 +57,7 @@ Scenario: Read a Product
     And I should see "59.95" in the "Price" field
 
 
-    Scenario: Update a Product
+ Scenario: Update a Product
     When I visit the "Home Page"
     And I set the "Name" to "Hat"
     And I press the "Search" button
@@ -93,6 +93,7 @@ Scenario: Read a Product
 
   Scenario: List all Products
     When I visit the "Home Page"
+    And I press the "Clear" button
     And I press the "Search" button
     Then I should see the message "Success"
     And I should see "Hat" in the results

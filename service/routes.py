@@ -107,21 +107,20 @@ def list_products():
     category = request.args.get("category")
     available = request.args.get("available")
 
-    products = Product.all()
-
     if name:
-        app.logger.info("Filter by name: %s", name)
-        products = [product for product in products if product.name == name]
-
-    if category and category.upper() != "UNKNOWN":
-        app.logger.info("Filter by category: %s", category)
+        app.logger.info("Find by name: %s", name)
+        products = Product.find_by_name(name)
+    elif category and category.upper() != "UNKNOWN":
+        app.logger.info("Find by category: %s", category)
         category_value = getattr(Category, category.upper())
-        products = [product for product in products if product.category == category_value]
-
-    if available:
-        app.logger.info("Filter by available: %s", available)
+        products = Product.find_by_category(category_value)
+    elif available:
+        app.logger.info("Find by available: %s", available)
         available_value = available.lower() in ["true", "yes", "1"]
-        products = [product for product in products if product.available == available_value]
+        products = Product.find_by_availability(available_value)
+    else:
+        app.logger.info("Find all")
+        products = Product.all()
 
     results = [product.serialize() for product in products]
     app.logger.info("Returning %d products", len(results))
